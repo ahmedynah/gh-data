@@ -27,7 +27,9 @@ jobs:
         run: npm run build
       - name: Upload build artifacts
         uses: artifact/upload-artifact@v3
-        with: dist-folder
+        with:
+          name: dist-files # Name of the artifact to upload
+          path: dist # Path to the build artifacts to upload
   deploy:
     needs: build
     runs-on: ubuntu-latest
