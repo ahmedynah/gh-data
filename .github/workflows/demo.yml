@@ -11,7 +11,9 @@ jobs:
         uses: actions/checkout@v4
       - name:  Cache dependencies
         uses: actions/cache@v4
-        key: node-depen-${{ hashfiles('**/package-lock.json') }}
+        with:
+          path: ~/.npm
+          key: node-depen-${{ hashfiles('**/package-lock.json') }}
       - name: Install dependencies
         run: npm ci
       - name: Lint code
@@ -28,7 +30,9 @@ jobs:
         uses: actions/checkout@v4
       - name:  Cache dependencies
         uses: actions/cache@v4
-        key: node-depen-${{ hashfiles('**/package-lock.json') }}
+        with:
+          path: ~/.npm
+          key: node-depen-${{ hashfiles('**/package-lock.json') }}
       - name: Install dependencies
         run: npm ci
       - name: Build website
@@ -51,4 +55,4 @@ jobs:
           name: website-artifact
           path: dist
       - name: Deploy
-        run: echo "Deply ${{ needs.build.outputs.list_artifact}}"
+        run: echo "Deploy ${{ needs.build.outputs.list_artifact}}"
