@@ -35,10 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download artifact
-        uses: actions/downloand-artifact@v8
+        uses: actions/download-artifact@v8
         with:
           name: dist-files
           path: dist
-        run: ls
+      - name: List downloaded files
+        run: ls dist
       - name: Deploy
         run: echo "Deploying..."
