@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Install dependencies
         run: npm ci
       - name: Lint code
@@ -18,18 +18,18 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
-    outputs: 
-      dist-list: ${{ steps.list-artifacts.outputs.dist-list }}
+    outputs:
+      dist_list: ${{ steps.list-artifacts.outputs.file }}
     steps:
       - name: Get code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       - name: Install dependencies
         run: npm ci
       - name: Build website
         run: npm run build
       - name: List build artifacts
         id: list-artifacts
-        run: find dist/assets/*.js -type f -execdir echo '{dist-list={}}' >> '$GITHUB_OUTPUT' ';'
+        run: find dist/assets/*.js -type f -execdir echo '{file=}' >> '$GITHUB_OUTPUT' ';'
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -47,4 +47,4 @@ jobs:
       - name: List downloaded files
         run: ls dist
       - name: Deploy
-        run: echo "Deploying ${needs.build.outputs.dist-list}"
+        run: echo "Deploying ${{ needs.build.outputs.dist_list }}"
