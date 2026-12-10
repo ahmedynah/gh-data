@@ -9,6 +9,9 @@ jobs:
     steps:
       - name: Get code
         uses: actions/checkout@v4
+      - name:  Cache dependencies
+        uses: actions/cache@v4
+        key: node-depen-${{ hashfiles('**/package-lock.json') }}
       - name: Install dependencies
         run: npm ci
       - name: Lint code
@@ -19,22 +22,25 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     outputs:
-      dist_list: ${{ steps.list-artifacts.outputs.file }}
+      list_artifacts: {{ steps.add_outputs.outputs.file }}
     steps:
       - name: Get code
         uses: actions/checkout@v4
+      - name:  Cache dependencies
+        uses: actions/cache@v4
+        key: node-depen-${{ hashfiles('**/package-lock.json') }}
       - name: Install dependencies
         run: npm ci
       - name: Build website
         run: npm run build
-      - name: List build artifacts
-        id: list-artifacts
-        run: find dist/assets/*.js -type f -execdir echo 'file={}' >> "$GITHUB_OUTPUT" ';'
-      - name: Upload build artifacts
+      - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: dist-files # Name of the artifact to upload
-          path: dist # Path to the build artifacts to upload
+          name: website-artifact
+          path: dist
+      - name: Add outputs
+        run: find dist/assets/*.js -type f -execdir echo 'file={}' >> "$GITHUB_OUTPUT" ';'
+        id: add_outputs
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -42,9 +48,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:
-          name: dist-files
+          name: website-artifact
           path: dist
-      - name: List downloaded files
-        run: ls dist
       - name: Deploy
-        run: echo "Deploying ${{ needs.build.outputs.dist_list }}"
+        run: echo "Deply ${{ needs.build.outputs.list_artifact}}"
